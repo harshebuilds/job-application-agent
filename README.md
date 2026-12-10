@@ -18,7 +18,7 @@ and cover note. Applications and their status are saved.
 - [x] Agent: first LLM call
 - [x] Agent: structured output
 - [x] Agent: resume extraction
-- [ ] Agent: requirement matching
+- [x] Agent: requirement matching
 - [ ] Agent: LangGraph flow with human approval
 - [ ] FastAPI service
 - [ ] Express API + MongoDB
@@ -36,3 +36,7 @@ and cover note. Applications and their status are saved.
 - **Temperature 0 gave identical output across repeated runs** on the same resume. That's close to deterministic, but not guaranteed across hardware or providers.
 - **Missing sections return empty lists, not invented data.** Removing Education from a test resume gave `[]`, which confirmed that the "do not invent" prompt rule works. Resume parsing takes under a minute locally on a partly-CPU setup; hosted models will be much faster.
 - **Matching has to read the experience highlights, not just the skills list.** In my test resume, React appeared in a job's highlights but not in the Skills line, so a skills-only comparison would wrongly report it as a gap.
+- **Matching returns evidence, not just yes/no.** Every "covered" must quote the resume text that proves it. Easy to spot invention, and the UI can show why.
+- **Score is computed in Python, not by the LLM.** Models are bad at arithmetic and give different numbers each run. The model decides covered/not, code does the maths.
+- **Strict matching undercounted.** React did not count as JavaScript. Fix: allow clear implications (React requires JavaScript) plus "does not imply" examples (Node.js does not imply Kubernetes). Tested with Express, TypeScript, Vue: all correctly NO.
+- **Never compare model output to my own data by exact string.** The model changed "TypeScript" casing. Normalise with `.strip().lower()` first.
