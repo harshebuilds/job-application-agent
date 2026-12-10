@@ -1,0 +1,16 @@
+# secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Node (for later)
+node_modules/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+.vscode/
