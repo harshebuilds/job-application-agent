@@ -18,6 +18,7 @@ and cover note. Applications and their status are saved.
 - [x] Agent: first LLM call
 - [x] Agent: structured output
 - [x] Agent: resume extraction
+- [ ] Agent: requirement matching
 - [ ] Agent: LangGraph flow with human approval
 - [ ] FastAPI service
 - [ ] Express API + MongoDB
@@ -34,3 +35,4 @@ and cover note. Applications and their status are saved.
 - **Resume extraction needs a "do not invent" rule.** A made-up skill on a job application is the worst failure, so the prompt says to copy facts exactly, and I check outputs against the source text.
 - **Temperature 0 gave identical output across repeated runs** on the same resume. That's close to deterministic, but not guaranteed across hardware or providers.
 - **Missing sections return empty lists, not invented data.** Removing Education from a test resume gave `[]`, which confirmed that the "do not invent" prompt rule works. Resume parsing takes under a minute locally on a partly-CPU setup; hosted models will be much faster.
+- **Matching has to read the experience highlights, not just the skills list.** In my test resume, React appeared in a job's highlights but not in the Skills line, so a skills-only comparison would wrongly report it as a gap.
