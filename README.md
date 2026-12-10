@@ -16,7 +16,7 @@ and cover note. Applications and their status are saved.
 ## Status
 
 - [x] Agent: first LLM call
-- [ ] Agent: structured output
+- [x] Agent: structured output
 - [ ] Agent: LangGraph flow with human approval
 - [ ] FastAPI service
 - [ ] Express API + MongoDB
@@ -25,6 +25,8 @@ and cover note. Applications and their status are saved.
 
 ## Decisions and lessons
 
-(Filled in as I build.)
-
-- Temperature 0 for extraction, because the output must be repeatable.
+- **Structured output.** Pydantic schemas turn LLM text into real, validated objects, so the rest of the app works with data instead of paragraphs.
+- **The schema sets the shape, the prompt sets the content.** With local models via Ollama, field descriptions may be ignored, so extraction rules and format examples go in the prompt itself.
+- **Every piece of info needs a field.** The model put the company name into `role_title` until I added a separate `company` field.
+- **Temperature 0 for extraction**, because the output must be repeatable.
+- **Qwen3 "thinking" mode is too slow for simple extraction locally** (a run took ~30 min on a partly-CPU setup). Disabling it (`reasoning=False`) made the same task take seconds.
