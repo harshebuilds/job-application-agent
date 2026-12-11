@@ -46,3 +46,4 @@ and cover note. Applications and their status are saved.
 - **Human-in-the-loop uses `interrupt()` plus a checkpointer.** The graph pauses after extraction, the user edits the requirements, and the resumed run matches against the edited list, not the model's original.
 - **A paused run is found by its `thread_id`.** Resuming with a different id starts a fresh, empty run and crashes. The API must store the id from the first call and send it back on the second.
 - **Code before `interrupt()` re-runs on resume**, so it must have no side effects (no saving, no sending).
+- **Small local models invent plausible details in drafts even when told not to.** On qwen3:8b, hard facts held (skills the candidate lacks never appeared), but soft claims leaked ("deployment", "infrastructure management"), and an explicit banned-words list was ignored. Mitigations: test a larger hosted model, add a code-side check with retry, and always let the user edit the draft.
