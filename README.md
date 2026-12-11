@@ -20,7 +20,7 @@ and cover note. Applications and their status are saved.
 - [x] Agent: resume extraction
 - [x] Agent: requirement matching
 - [x] Agent: LangGraph basics (state, nodes, edges)
-- [ ] Agent: LangGraph flow with human approval
+- [x] Agent: LangGraph flow with human approval
 - [ ] FastAPI service
 - [ ] Express API + MongoDB
 - [ ] React frontend
@@ -43,3 +43,6 @@ and cover note. Applications and their status are saved.
 - **Never compare model output to my own data by exact string.** The model changed "TypeScript" casing. Normalise with `.strip().lower()` first.
 - **LangGraph = shared state + nodes + edges.** A node is a plain function that returns only the keys it changed. LangGraph merges that patch into the state.
 - **`graph.get_graph().draw_ascii()` draws the flow as text.** Handy for the README architecture section.
+- **Human-in-the-loop uses `interrupt()` plus a checkpointer.** The graph pauses after extraction, the user edits the requirements, and the resumed run matches against the edited list, not the model's original.
+- **A paused run is found by its `thread_id`.** Resuming with a different id starts a fresh, empty run and crashes. The API must store the id from the first call and send it back on the second.
+- **Code before `interrupt()` re-runs on resume**, so it must have no side effects (no saving, no sending).
