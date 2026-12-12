@@ -1,0 +1,56 @@
+# Handoff: Job Application Assistant
+
+## Who and how
+
+- User: Prem, developer (MERN, LangChain, LangGraph, Ollama). Beginner on agents/backend.
+- Windows + PowerShell, Python venv in `agent/`, local model `qwen3:8b` with `reasoning=False`.
+- Teaching style: ONE lesson at a time, step-by-step, plain-language explanations. User types the code.
+  Halt after each lesson and wait for "ready". Short "caveman" replies to save credits.
+- When user says "ready": FIRST give the README update for the lesson just finished
+  (Status ticks + "Decisions and lessons" bullets), THEN the next lesson.
+- The assistant works in a separate cloud workspace and cannot edit the user's files: give exact text to paste.
+
+## Project
+
+Paste job description -> LangGraph agent extracts requirements -> human approves/edits (interrupt)
+-> matches against resume (with evidence) -> drafts tailored summary + cover note.
+Applications and status saved. Goal: polished, hosted, zero budget, GitHub + LinkedIn showcase.
+Deliverables: hosted app, README (screenshot/GIF, architecture diagram, run steps, decisions and lessons),
+2-3 LinkedIn posts.
+
+Architecture: React -> Express API (Node, MongoDB Atlas) -> FastAPI agent (LangGraph) -> LLM.
+Models: Ollama (dev), Groq (live demo, via env var LLM_PROVIDER). Hosting: Vercel/Netlify (web),
+Render free (APIs, sleeps), Atlas free. Keys in env vars only, rate limiting on demo.
+Atlas free cluster pauses when idle: fix = `/health/db` route (real ping) + GitHub Actions cron every few days.
+Auth: none for now (shared demo). Optional JWT login later.
+
+## Repo layout (monorepo, JavaScript for api/web)
+
+job-assistant/ (git repo "job-application-agent")
+agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
+lesson1-5 files (still there, move to /lessons later), requirements.txt
+api/ (Part C, not started) web/ (Part D, not started) docs/
+
+## Done (Lessons 1-8)
+
+LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
+LangGraph basics, human-in-the-loop interrupt, draft node + module split,
+FastAPI: GET /health, POST /resume/parse, POST /runs, POST /runs/{thread_id}/resume
+(x-api-key header via AGENT_API_KEY, optional). All verified.
+
+## Key findings (also in README)
+
+- Schema sets shape, prompt sets content; field descriptions ignored by Ollama.
+- qwen3 thinking mode is too slow locally; reasoning=False.
+- Score computed in Python, not by the LLM; normalise names before comparing.
+- Implication rule (React implies JavaScript) with "does not imply" examples.
+- Code computes covered/gaps; LLM writes words. 8B model still invents soft claims in drafts
+  (banned-word list ignored). Plan: test on Groq, add code-side check + retry (conditional edge), user edits drafts.
+- MemorySaver is RAM-only: paused runs lost on restart -> need persistent checkpointer.
+- Agent errors (e.g. Ollama off) surface as raw 500; polish: return clear 503.
+
+## Next
+
+Lesson 8 README update (Status + lessons), then Lesson 9: Express API + MongoDB (Part C).
+Later: React (Part D); Groq, rate limiting, deploy, Atlas keepalive, persistent checkpointer,
+retry/validation, README screenshot/diagram, LinkedIn posts (Part E/polish).
