@@ -32,3 +32,20 @@ class MatchResult(BaseModel):
 class Drafts(BaseModel):
     tailored_summary: str
     cover_note: str
+
+class ParseResumeRequest(BaseModel):
+    resume_text: str
+
+class StartRunRequest(BaseModel):
+    job_description: str
+    resume: ResumeProfile
+
+class ResumeRunRequest(BaseModel):
+    requirements: JobRequirements   # the version the human approved or edited
+
+class RunResponse(BaseModel):
+    thread_id: str
+    status: str                     # "awaiting_approval" or "completed"
+    requirements: JobRequirements | None = None
+    match: MatchResult | None = None
+    drafts: Drafts | None = None
