@@ -21,6 +21,7 @@ and cover note. Applications and their status are saved.
 - [x] Agent: requirement matching
 - [x] Agent: LangGraph basics (state, nodes, edges)
 - [x] Agent: LangGraph flow with human approval
+- [x] Agent: draft node, split into modules
 - [ ] FastAPI service
 - [ ] Express API + MongoDB
 - [ ] React frontend
