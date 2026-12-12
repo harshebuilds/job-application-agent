@@ -48,9 +48,12 @@ FastAPI: GET /health, POST /resume/parse, POST /runs, POST /runs/{thread_id}/res
   (banned-word list ignored). Plan: test on Groq, add code-side check + retry (conditional edge), user edits drafts.
 - MemorySaver is RAM-only: paused runs lost on restart -> need persistent checkpointer.
 - Agent errors (e.g. Ollama off) surface as raw 500; polish: return clear 503.
+- JSON bodies need `\n` for line breaks (Swagger); real clients use JSON.stringify.
 
 ## Next
 
-Lesson 8 README update (Status + lessons), then Lesson 9: Express API + MongoDB (Part C).
-Later: React (Part D); Groq, rate limiting, deploy, Atlas keepalive, persistent checkpointer,
-retry/validation, README screenshot/diagram, LinkedIn posts (Part E/polish).
+Part C (Express API + MongoDB): L9 Express proxy to agent (no DB), L10 Atlas + Mongoose models,
+L11 applications CRUD + saving runs, L12 rate limiting, /health/db, security. Currently: Lesson 9.
+Then React (Part D); Groq, deploy, Atlas keepalive, persistent checkpointer, retry/validation,
+README screenshot/diagram, LinkedIn posts.
+Decision: the API keeps the agent's snake_case field names end to end (one contract, no translation).

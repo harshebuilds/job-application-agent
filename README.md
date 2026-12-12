@@ -22,10 +22,21 @@ and cover note. Applications and their status are saved.
 - [x] Agent: LangGraph basics (state, nodes, edges)
 - [x] Agent: LangGraph flow with human approval
 - [x] Agent: draft node, split into modules
-- [ ] FastAPI service
+- [x] FastAPI service
 - [ ] Express API + MongoDB
 - [ ] React frontend
 - [ ] Deployment
+
+## Run the agent locally
+
+```bash
+cd agent
+python -m venv .venv
+.venv\Scripts\Activate.ps1        # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+ollama pull qwen3:8b              # Ollama must be running
+uvicorn main:app --reload         # docs at http://localhost:8000/docs
+```
 
 ## Decisions and lessons
 
@@ -53,3 +64,5 @@ and cover note. Applications and their status are saved.
 - **One file, one job.** `schemas.py` (data shapes), `llm.py` (which model), `graph.py` (the flow). The model is chosen by an environment variable, so the live demo can swap to Groq without code changes.
 - **Paused runs are lost when the agent restarts.** The checkpointer (`MemorySaver`) lives in RAM, and a restart returns 404 for any saved `thread_id`. A persistent checkpointer is needed because the free host sleeps and restarts.
 - **FastAPI validates requests with the same Pydantic classes** used for the LLM output. Bad input gets a 422 before any code runs.
+- **FastAPI generates a test UI at `/docs`** from the code, so endpoints can be tried without extra tools.
+- **Errors from a dependency show up as a raw 500.** With Ollama off, the agent returned a generic 500 with a long traceback. The cause is on the last lines of the traceback. Later the API should return a clear 503.
