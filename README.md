@@ -81,3 +81,5 @@ npm run dev                       # http://localhost:4000/api/health
 - **Translate upstream errors.** Agent unreachable → 503, unknown paused run → 404, any other agent failure → 502. The client never sees a raw traceback.
 - **Express 5 forwards errors from async handlers on its own,** so no try/catch wrapper is needed.
 - **One contract end to end.** The API keeps the agent's snake_case field names, so no translation layer sits between them.
+- **`mongodb+srv://` needs a DNS SRV lookup, and Node can fail it even when the OS resolves it fine** (`querySrv ECONNREFUSED` while `nslookup` works). Node uses its own resolver for SRV. Fix: set public DNS servers for Node in dev (`DNS_SERVERS`), or use Atlas's standard non-SRV connection string. Not needed on the hosted server.
+- **Atlas connection errors tell you which layer failed.** `bad auth` = wrong credentials (fast, explicit). `Could not connect to any servers` after a timeout = IP not allowed in Network Access. Setting `serverSelectionTimeoutMS` makes the second fail in 10 seconds instead of hanging.

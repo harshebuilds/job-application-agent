@@ -3,6 +3,9 @@ import express from "express";
 import { callAgent } from "./agentClient.js";
 import { config } from "./config.js";
 import agentRoutes from "./routes/agent.js";
+import mongoose from "mongoose";
+import { connectDb } from "./db.js";
+import { HttpError } from "./utils.js";
 
 const app = express();
 app.use(cors()); // wide open for dev; locked to the frontend URL at deployment
@@ -12,6 +15,14 @@ app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.get("/api/health/agent", async (req, res) =>
   res.json(await callAgent("/health", { method: "GET" })),
 );
+app.get("/api/health/db", async (req, res) => {
+  try {
+    await mongoose.connection.db.command({ ping: 1 });
+  } catch {
+    throw new HttpError(503, "Database is unreachable");
+  }
+  res.json({ status: "ok" });
+});
 
 app.use("/api", agentRoutes);
 
@@ -24,6 +35,7 @@ app.use((err, req, res, next) => {
     .json({ error: status === 500 ? "Internal server error" : err.message });
 });
 
+await connectDb();
 app.listen(config.port, () =>
   console.log(`API on http://localhost:${config.port}`),
 );
