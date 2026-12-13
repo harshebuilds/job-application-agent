@@ -23,6 +23,7 @@ and cover note. Applications and their status are saved.
 - [x] Agent: LangGraph flow with human approval
 - [x] Agent: draft node, split into modules
 - [x] FastAPI service
+- [x] Express API proxying to the agent
 - [ ] Express API + MongoDB
 - [ ] React frontend
 - [ ] Deployment
@@ -36,6 +37,15 @@ python -m venv .venv
 pip install -r requirements.txt
 ollama pull qwen3:8b              # Ollama must be running
 uvicorn main:app --reload         # docs at http://localhost:8000/docs
+```
+
+## Run the API locally
+
+```bash
+cd api
+npm install
+cp .env.example .env              # then edit values
+npm run dev                       # http://localhost:4000/api/health
 ```
 
 ## Decisions and lessons
@@ -66,3 +76,8 @@ uvicorn main:app --reload         # docs at http://localhost:8000/docs
 - **FastAPI validates requests with the same Pydantic classes** used for the LLM output. Bad input gets a 422 before any code runs.
 - **FastAPI generates a test UI at `/docs`** from the code, so endpoints can be tried without extra tools.
 - **Errors from a dependency show up as a raw 500.** With Ollama off, the agent returned a generic 500 with a long traceback. The cause is on the last lines of the traceback. Later the API should return a clear 503.
+- **Express is the only public door.** The agent URL and its secret key live in the API's environment, so the frontend can never call the agent directly.
+- **Validate at the edge.** Express checks required fields and size limits before spending a slow LLM call, so a bad request costs nothing.
+- **Translate upstream errors.** Agent unreachable → 503, unknown paused run → 404, any other agent failure → 502. The client never sees a raw traceback.
+- **Express 5 forwards errors from async handlers on its own,** so no try/catch wrapper is needed.
+- **One contract end to end.** The API keeps the agent's snake_case field names, so no translation layer sits between them.

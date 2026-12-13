@@ -31,12 +31,13 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-8)
+## Done (Lessons 1-9)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
 FastAPI: GET /health, POST /resume/parse, POST /runs, POST /runs/{thread_id}/resume
 (x-api-key header via AGENT_API_KEY, optional). All verified.
+L9: Express API proxy to the agent (/api/runs, /api/runs/:id/resume, /api/resume/parse, health routes), verified end to end.
 
 ## Key findings (also in README)
 
@@ -52,8 +53,8 @@ FastAPI: GET /health, POST /resume/parse, POST /runs, POST /runs/{thread_id}/res
 
 ## Next
 
-Part C (Express API + MongoDB): L9 Express proxy to agent (no DB), L10 Atlas + Mongoose models,
-L11 applications CRUD + saving runs, L12 rate limiting, /health/db, security. Currently: Lesson 9.
-Then React (Part D); Groq, deploy, Atlas keepalive, persistent checkpointer, retry/validation,
-README screenshot/diagram, LinkedIn posts.
-Decision: the API keeps the agent's snake_case field names end to end (one contract, no translation).
+Part C: L10 Atlas + Mongoose models (in progress), L11 resume + applications routes and saving runs,
+L12 rate limiting, /health/db keepalive, security. Then React (Part D); Groq, deploy,
+persistent checkpointer, retry/validation, README screenshot/diagram, LinkedIn posts.
+Decisions: snake_case everywhere, including Mongo fields. No login: data is keyed by an anonymous
+`owner_id` the browser generates (swapped for a user id if login is added later).
