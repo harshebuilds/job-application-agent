@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { callAgent } from "../agentClient.js";
 import { HttpError } from "../utils.js";
+import { Application } from "../models/Application.js";
+import { Resume } from "../models/Resume.js";
+import { placeholderResume } from "../placeholderResume.js";
 
 const router = Router();
 
@@ -15,15 +18,30 @@ router.post("/resume/parse", async (req, res) => {
 });
 
 router.post("/runs", async (req, res) => {
-  const { job_description, resume } = req.body;
+  const { job_description } = req.body;
   if (typeof job_description !== "string" || !job_description.trim()) {
     throw new HttpError(400, "job_description is required");
   }
   if (job_description.length > 10_000)
     throw new HttpError(400, "job_description too long");
-  if (!resume || typeof resume !== "object")
-    throw new HttpError(400, "resume is required");
-  res.json(await callAgent("/runs", { body: { job_description, resume } }));
+
+  // Express, not the browser, decides which resume is used.
+  const saved = await Resume.findOne({ owner_id: req.ownerId }).lean();
+  const resume = saved ? saved.profile : placeholderResume;
+
+  const result = await callAgent("/runs", {
+    body: { job_description, resume },
+  });
+
+  const application = await Application.create({
+    owner_id: req.ownerId,
+    job_description,
+    thread_id: result.thread_id,
+    role_title: result.requirements?.role_title,
+    company: result.requirements?.company,
+    requirements: result.requirements,
+  });
+  res.json({ ...result, application_id: application._id });
 });
 
 router.post("/runs/:threadId/resume", async (req, res) => {
@@ -31,11 +49,31 @@ router.post("/runs/:threadId/resume", async (req, res) => {
   if (!requirements || typeof requirements !== "object") {
     throw new HttpError(400, "requirements is required");
   }
-  res.json(
-    await callAgent(`/runs/${encodeURIComponent(req.params.threadId)}/resume`, {
+  const { threadId } = req.params;
+
+  // Ownership check BEFORE spending an LLM call.
+  const application = await Application.findOne({
+    thread_id: threadId,
+    owner_id: req.ownerId,
+  });
+  if (!application) throw new HttpError(404, "Run not found");
+
+  const result = await callAgent(
+    `/runs/${encodeURIComponent(threadId)}/resume`,
+    {
       body: { requirements },
-    }),
+    },
   );
+
+  application.set({
+    requirements: result.requirements,
+    role_title: result.requirements.role_title,
+    company: result.requirements.company,
+    match: result.match,
+    drafts: result.drafts,
+  });
+  await application.save();
+  res.json({ ...result, application_id: application._id });
 });
 
 export default router;

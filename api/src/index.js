@@ -6,6 +6,9 @@ import agentRoutes from "./routes/agent.js";
 import mongoose from "mongoose";
 import { connectDb } from "./db.js";
 import { HttpError } from "./utils.js";
+import { owner } from "./middleware/owner.js";
+import applicationRoutes from "./routes/applications.js";
+import resumeRoutes from "./routes/resume.js";
 
 const app = express();
 app.use(cors()); // wide open for dev; locked to the frontend URL at deployment
@@ -24,6 +27,9 @@ app.get("/api/health/db", async (req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/api", owner); // everything below needs x-owner-id
+app.use("/api", resumeRoutes);
+app.use("/api", applicationRoutes);
 app.use("/api", agentRoutes);
 
 // Error handler: must be last, with 4 arguments.
