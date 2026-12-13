@@ -24,7 +24,8 @@ and cover note. Applications and their status are saved.
 - [x] Agent: draft node, split into modules
 - [x] FastAPI service
 - [x] Express API proxying to the agent
-- [ ] Express API + MongoDB
+- [x] MongoDB Atlas connection and models
+- [ ] Express API: resume and application routes
 - [ ] React frontend
 - [ ] Deployment
 
@@ -83,3 +84,7 @@ npm run dev                       # http://localhost:4000/api/health
 - **One contract end to end.** The API keeps the agent's snake_case field names, so no translation layer sits between them.
 - **`mongodb+srv://` needs a DNS SRV lookup, and Node can fail it even when the OS resolves it fine** (`querySrv ECONNREFUSED` while `nslookup` works). Node uses its own resolver for SRV. Fix: set public DNS servers for Node in dev (`DNS_SERVERS`), or use Atlas's standard non-SRV connection string. Not needed on the hosted server.
 - **Atlas connection errors tell you which layer failed.** `bad auth` = wrong credentials (fast, explicit). `Could not connect to any servers` after a timeout = IP not allowed in Network Access. Setting `serverSelectionTimeoutMS` makes the second fail in 10 seconds instead of hanging.
+- **Anonymous per-browser `owner_id` plus a placeholder resume.** Visitors can try the demo instantly with a sample resume, and anything they save is scoped to their own id, so strangers never see each other's applications.
+- **Mongoose schemas enforce what MongoDB doesn't.** An invalid status (`banana`) is rejected by the `enum` before it reaches the database.
+- **Results that are always read together are embedded in the application document** (requirements, match, drafts), not stored in separate collections.
+- **Never commit connection strings.** The real URI lives only in `.env`, and `.env.example` holds placeholders.

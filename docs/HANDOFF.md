@@ -31,13 +31,14 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-9)
+## Done (Lessons 1-10)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
 FastAPI: GET /health, POST /resume/parse, POST /runs, POST /runs/{thread_id}/resume
 (x-api-key header via AGENT_API_KEY, optional). All verified.
 L9: Express API proxy to the agent (/api/runs, /api/runs/:id/resume, /api/resume/parse, health routes), verified end to end.
+L10: Atlas connected (DNS_SERVERS workaround for Node SRV lookup), Resume and Application models, /api/health/db verified.
 
 ## Key findings (also in README)
 
@@ -53,8 +54,9 @@ L9: Express API proxy to the agent (/api/runs, /api/runs/:id/resume, /api/resume
 
 ## Next
 
-Part C: L10 Atlas + Mongoose models (in progress), L11 resume + applications routes and saving runs,
-L12 rate limiting, /health/db keepalive, security. Then React (Part D); Groq, deploy,
-persistent checkpointer, retry/validation, README screenshot/diagram, LinkedIn posts.
-Decisions: snake_case everywhere, including Mongo fields. No login: data is keyed by an anonymous
-`owner_id` the browser generates (swapped for a user id if login is added later).
+Part C: L11 resume + applications routes and saving agent runs (in progress), L12 rate limiting,
+keepalive cron for /api/health/db, security. Then React (Part D); Groq, deploy, persistent
+checkpointer, retry/validation, README screenshot/diagram, LinkedIn posts.
+Decisions: snake_case everywhere (including Mongo fields). No login: browser sends `x-owner-id`;
+GET /api/resume falls back to a placeholder resume (code, not DB) until the visitor saves their own.
+Express loads the resume itself; the client never sends it with /runs.
