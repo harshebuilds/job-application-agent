@@ -9,10 +9,17 @@ import { HttpError } from "./utils.js";
 import { owner } from "./middleware/owner.js";
 import applicationRoutes from "./routes/applications.js";
 import resumeRoutes from "./routes/resume.js";
+import helmet from "helmet";
+import { generalLimiter } from "./middleware/limits.js";
 
 const app = express();
-app.use(cors()); // wide open for dev; locked to the frontend URL at deployment
+app.set("trust proxy", config.trustProxy);
+app.use(helmet());
+app.use(
+  cors({ origin: config.corsOrigins.length ? config.corsOrigins : true }),
+); // wide open for dev; locked to the frontend URL at deployment
 app.use(express.json({ limit: "100kb" }));
+app.use("/api", generalLimiter); // safety net for all API routes
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.get("/api/health/agent", async (req, res) =>

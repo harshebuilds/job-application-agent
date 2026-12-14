@@ -4,10 +4,11 @@ import { HttpError } from "../utils.js";
 import { Application } from "../models/Application.js";
 import { Resume } from "../models/Resume.js";
 import { placeholderResume } from "../placeholderResume.js";
+import { llmLimits } from "../middleware/limits.js";
 
 const router = Router();
 
-router.post("/resume/parse", async (req, res) => {
+router.post("/resume/parse", llmLimits, async (req, res) => {
   const { resume_text } = req.body;
   if (typeof resume_text !== "string" || !resume_text.trim()) {
     throw new HttpError(400, "resume_text is required");
@@ -17,7 +18,7 @@ router.post("/resume/parse", async (req, res) => {
   res.json(await callAgent("/resume/parse", { body: { resume_text } }));
 });
 
-router.post("/runs", async (req, res) => {
+router.post("/runs", llmLimits, async (req, res) => {
   const { job_description } = req.body;
   if (typeof job_description !== "string" || !job_description.trim()) {
     throw new HttpError(400, "job_description is required");
@@ -44,7 +45,7 @@ router.post("/runs", async (req, res) => {
   res.json({ ...result, application_id: application._id });
 });
 
-router.post("/runs/:threadId/resume", async (req, res) => {
+router.post("/runs/:threadId/resume", llmLimits, async (req, res) => {
   const { requirements } = req.body;
   if (!requirements || typeof requirements !== "object") {
     throw new HttpError(400, "requirements is required");

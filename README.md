@@ -26,6 +26,7 @@ and cover note. Applications and their status are saved.
 - [x] Express API proxying to the agent
 - [x] MongoDB Atlas connection and models
 - [x] Express API: resume and application routes
+- [x] API protection: rate limits, security headers, keepalive workflow (written; tested after deployment)
 - [ ] React frontend
 - [ ] Deployment
 
@@ -91,3 +92,7 @@ npm run dev                       # http://localhost:4000/api/health
 - **Every query is scoped by `owner_id`.** Filtering by `_id` alone would let anyone who guesses an id read or delete another visitor's application. A wrong owner gets the same 404 as a missing item.
 - **Express decides which resume the agent sees.** The client never sends a resume with a run, so a browser can't feed the agent someone else's data, and ownership of a run is checked before any LLM time is spent.
 - **An application is created when the run pauses and completed when it finishes.** A user who walks away at the approval step still has a `draft` with the extracted requirements.
+- **Two layers of rate limiting.** A per-IP hourly limit stops one person hammering the LLM routes, and a global daily cap stops many IPs together from using up the free Groq quota. Limits run before validation, so even invalid requests cost the caller.
+- **Behind a proxy, `trust proxy` must match the number of proxies you control.** Off, every visitor shares one rate-limit bucket. Set too high (or `true`), a forged `X-Forwarded-For` header lets an attacker dodge the limit.
+- **Free tiers sleep.** Render stops after ~15 min idle, and Atlas can pause an unused cluster. A scheduled GitHub Actions job calls `/api/health/db` twice a week to wake the API and make a real database call.
+- **CORS is not rate limiting.** It only restricts browsers, so scripts ignore it. The limits do the real protecting.
