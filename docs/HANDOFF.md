@@ -31,7 +31,7 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-11)
+## Done (Lessons 1-12)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
