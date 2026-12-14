@@ -31,7 +31,7 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-10)
+## Done (Lessons 1-11)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
@@ -39,6 +39,7 @@ FastAPI: GET /health, POST /resume/parse, POST /runs, POST /runs/{thread_id}/res
 (x-api-key header via AGENT_API_KEY, optional). All verified.
 L9: Express API proxy to the agent (/api/runs, /api/runs/:id/resume, /api/resume/parse, health routes), verified end to end.
 L10: Atlas connected (DNS_SERVERS workaround for Node SRV lookup), Resume and Application models, /api/health/db verified.
+L11: resume routes with placeholder fallback, application CRUD (all scoped by owner_id), runs create/update applications; verified end to end.
 
 ## Key findings (also in README)
 
@@ -54,9 +55,8 @@ L10: Atlas connected (DNS_SERVERS workaround for Node SRV lookup), Resume and Ap
 
 ## Next
 
-Part C: L11 resume + applications routes and saving agent runs (in progress), L12 rate limiting,
-keepalive cron for /api/health/db, security. Then React (Part D); Groq, deploy, persistent
-checkpointer, retry/validation, README screenshot/diagram, LinkedIn posts.
-Decisions: snake_case everywhere (including Mongo fields). No login: browser sends `x-owner-id`;
-GET /api/resume falls back to a placeholder resume (code, not DB) until the visitor saves their own.
-Express loads the resume itself; the client never sends it with /runs.
+Part C: L12 rate limiting (per-IP + global daily cap), helmet, CORS lock-down, GitHub Actions keepalive
+for /api/health/db (in progress). Then React (Part D); Groq, deploy (Render: set TRUST_PROXY=1, CORS_ORIGIN),
+persistent checkpointer, retry/validation on agent output, README screenshot/diagram, LinkedIn posts.
+Decisions: snake_case everywhere. No login: `x-owner-id` header; placeholder resume fallback in code.
+Express loads the resume; every query is scoped by owner_id (wrong owner = 404).

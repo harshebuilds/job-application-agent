@@ -25,7 +25,7 @@ and cover note. Applications and their status are saved.
 - [x] FastAPI service
 - [x] Express API proxying to the agent
 - [x] MongoDB Atlas connection and models
-- [ ] Express API: resume and application routes
+- [x] Express API: resume and application routes
 - [ ] React frontend
 - [ ] Deployment
 
@@ -88,3 +88,6 @@ npm run dev                       # http://localhost:4000/api/health
 - **Mongoose schemas enforce what MongoDB doesn't.** An invalid status (`banana`) is rejected by the `enum` before it reaches the database.
 - **Results that are always read together are embedded in the application document** (requirements, match, drafts), not stored in separate collections.
 - **Never commit connection strings.** The real URI lives only in `.env`, and `.env.example` holds placeholders.
+- **Every query is scoped by `owner_id`.** Filtering by `_id` alone would let anyone who guesses an id read or delete another visitor's application. A wrong owner gets the same 404 as a missing item.
+- **Express decides which resume the agent sees.** The client never sends a resume with a run, so a browser can't feed the agent someone else's data, and ownership of a run is checked before any LLM time is spent.
+- **An application is created when the run pauses and completed when it finishes.** A user who walks away at the approval step still has a `draft` with the extracted requirements.
