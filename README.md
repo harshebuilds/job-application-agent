@@ -27,6 +27,7 @@ and cover note. Applications and their status are saved.
 - [x] MongoDB Atlas connection and models
 - [x] Express API: resume and application routes
 - [x] API protection: rate limits, security headers, keepalive workflow (written; tested after deployment)
+- [x] React app setup: API client and anonymous owner id
 - [ ] React frontend
 - [ ] Deployment
 
@@ -96,3 +97,6 @@ npm run dev                       # http://localhost:4000/api/health
 - **Behind a proxy, `trust proxy` must match the number of proxies you control.** Off, every visitor shares one rate-limit bucket. Set too high (or `true`), a forged `X-Forwarded-For` header lets an attacker dodge the limit.
 - **Free tiers sleep.** Render stops after ~15 min idle, and Atlas can pause an unused cluster. A scheduled GitHub Actions job calls `/api/health/db` twice a week to wake the API and make a real database call.
 - **CORS is not rate limiting.** It only restricts browsers, so scripts ignore it. The limits do the real protecting.
+- **Frontend env vars are public.** Vite bakes `VITE_*` values into the JavaScript the browser downloads, so only the public API URL goes there. Keys (Groq, agent secret) live only in the backends.
+- **The API URL is set per host at build time.** Locally it comes from `web/.env`; on Vercel it's a project setting. Changing it needs a redeploy. If it's missing, the site falls back to `localhost` on the visitor's own machine and fails.
+- **Requests that spend LLM quota start only from click handlers, never from `useEffect`.** React's StrictMode runs effects twice in development.
