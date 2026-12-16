@@ -28,6 +28,7 @@ and cover note. Applications and their status are saved.
 - [x] Express API: resume and application routes
 - [x] API protection: rate limits, security headers, keepalive workflow (written; tested after deployment)
 - [x] React app setup: API client and anonymous owner id
+- [x] React: new-application flow with human approval step
 - [ ] React frontend
 - [ ] Deployment
 
@@ -100,4 +101,8 @@ npm run dev                       # http://localhost:4000/api/health
 - **Frontend env vars are public.** Vite bakes `VITE_*` values into the JavaScript the browser downloads, so only the public API URL goes there. Keys (Groq, agent secret) live only in the backends.
 - **The API URL is set per host at build time.** Locally it comes from `web/.env`; on Vercel it's a project setting. Changing it needs a redeploy. If it's missing, the site falls back to `localhost` on the visitor's own machine and fails.
 - **Requests that spend LLM quota start only from click handlers, never from `useEffect`.** React's StrictMode runs effects twice in development.
+- **The UI steps mirror the agent's states.** `input → running → review → finishing → done` match the graph: `POST /runs` runs until `interrupt()`, and `POST /runs/:id/resume` continues with the user's edited requirements. Only one step renders at a time, so a user can't approve before extraction finishes or start two runs.
+- **The match score is computed in the API from the matcher's output, not by the LLM.** It's the share of must-have skills covered, and a skill the model skipped counts as not covered.
 - **Form state and data state are different things.** A textarea that re-parses its content on every keystroke eats the user's newlines. The form keeps raw text, and the cleaned arrays are built only on Approve.
+- **Vite only parses JSX in `.jsx` files.** Components live in `.jsx`, plain modules in `.js`.
+- **Known gap:** reloading mid-review loses the screen (the state lives in React), though the draft application stays saved.

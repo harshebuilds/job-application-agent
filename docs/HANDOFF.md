@@ -31,7 +31,7 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-13)
+## Done (Lessons 1-14)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
@@ -42,6 +42,7 @@ L10: Atlas connected (DNS_SERVERS workaround for Node SRV lookup), Resume and Ap
 L11: resume routes with placeholder fallback, application CRUD (all scoped by owner_id), runs create/update applications; verified end to end.
 L12: express-rate-limit (per-IP hourly + global daily cap on LLM routes), helmet, CORS_ORIGIN/TRUST_PROXY config, .github/workflows/keepalive.yml (needs API_URL secret after deploy). Part C complete.
 L13: Vite + React (JS) in web/, src/api.js client (x-owner-id UUID in localStorage), connection check; CORS behaviour verified.
+L14: new-application flow (web/src/pages/NewApplication.jsx, components RequirementsEditor.jsx, Results.jsx); score computed in api/src/score.js and stored as match.score; verified end to end.
 
 ## Key findings (also in README)
 
@@ -57,11 +58,10 @@ L13: Vite + React (JS) in web/, src/api.js client (x-owner-id UUID in localStora
 
 ## Next
 
-Part D (React): L14 new-application flow, the core (in progress): paste JD -> POST /runs -> edit requirements -> POST /runs/:id/resume -> match + drafts;
-score is computed in Express (api/src/score.js) and stored as match.score.
-L15 resume page (view/parse/save, add react-router). L16 applications list/detail/status + styling polish.
+Part D (React): L15 resume page with react-router (view/edit/parse pasted text/save/reset) (in progress);
+L16 MUI introduced + applications list/detail/status + restyle existing pages + fix tab-switch losing the review.
 Part E: Groq provider in agent/llm.py, deploy (Render: TRUST_PROXY=1, CORS_ORIGIN=<vercel url>; Vercel: VITE_API_URL;
 GitHub secret API_URL for keepalive), persistent checkpointer, retry/validation on agent output,
-README screenshot/diagram, LinkedIn posts.
+TTL cleanup of anonymous data, README screenshot/diagram, LinkedIn posts.
 Decisions: snake_case everywhere. No login: `x-owner-id` header; placeholder resume fallback.
-Frontend holds no secrets. Anything that spends LLM quota runs only from a click handler.
+Frontend holds no secrets. LLM-spending calls only from click handlers. Form keeps raw text, cleans on submit.
