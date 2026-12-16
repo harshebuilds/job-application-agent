@@ -29,6 +29,7 @@ and cover note. Applications and their status are saved.
 - [x] API protection: rate limits, security headers, keepalive workflow (written; tested after deployment)
 - [x] React app setup: API client and anonymous owner id
 - [x] React: new-application flow with human approval step
+- [x] React: resume page (paste and parse, edit, save, reset to sample)
 - [ ] React frontend
 - [ ] Deployment
 
@@ -106,3 +107,7 @@ npm run dev                       # http://localhost:4000/api/health
 - **Form state and data state are different things.** A textarea that re-parses its content on every keystroke eats the user's newlines. The form keeps raw text, and the cleaned arrays are built only on Approve.
 - **Vite only parses JSX in `.jsx` files.** Components live in `.jsx`, plain modules in `.js`.
 - **Known gap:** reloading mid-review loses the screen (the state lives in React), though the draft application stays saved.
+- **LLM output is reviewed by a human before anything is saved.** Both the extracted job requirements and the parsed resume are shown in editable form first. Only the user's explicit Save or Approve writes data.
+- **Page state is lost when you navigate away.** A page component's state dies when the router unmounts it, so an in-progress review disappeared on tab switch. Fix: lift the flow state above the router.
+- **Skill matching is an LLM judgment, not string comparison,** so `nodejs` matches `Node.js`. Only the scoring step uses exact (case-insensitive) comparison, and it only compares job-side names. Abbreviations are the risk, so the prompt lists examples (JS = JavaScript, k8s = Kubernetes).
+- **The demo says plainly that stored data isn't private.** Saved resumes sit on the server under an anonymous id.
