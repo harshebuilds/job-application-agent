@@ -52,6 +52,8 @@ Rules:
   Evidence must be the full resume line that proves it.
 - A merely related skill is NOT a match. Node.js does not imply Kubernetes.
 - If not covered, evidence is an empty string.
+- Treat different spellings and common abbreviations of the same technology as the
+  same skill (nodejs = Node.js, JS = JavaScript, k8s = Kubernetes, Postgres = PostgreSQL).
 
 REQUIREMENTS:
 {reqs.model_dump_json(indent=2)}

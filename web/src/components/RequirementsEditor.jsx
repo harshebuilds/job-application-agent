@@ -1,12 +1,4 @@
-const toLines = (arr) => arr.join("\n");
-const fromLines = (text) => [
-  ...new Set(
-    text
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean),
-  ),
-];
+import { toLines, fromLines } from "../lib/lines.js";
 
 // API data -> form state (skills become plain text, one per line)
 export function toForm(requirements) {

@@ -1,4 +1,6 @@
+import { NavLink, Route, Routes } from "react-router-dom";
 import NewApplication from "./pages/NewApplication";
+import ResumePage from "./pages/ResumePage";
 
 export default function App() {
   return (
@@ -11,7 +13,15 @@ export default function App() {
       }}
     >
       <h1>Job Application Assistant</h1>
-      <NewApplication />
+      <nav>
+        <NavLink to="/">New application</NavLink>
+        {" | "}
+        <NavLink to="/resume">My resume</NavLink>
+      </nav>
+      <Routes>
+        <Route path="/" element={<NewApplication />} />
+        <Route path="/resume" element={<ResumePage />} />
+      </Routes>
     </main>
   );
 }
