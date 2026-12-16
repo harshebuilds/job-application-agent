@@ -5,6 +5,7 @@ import { Application } from "../models/Application.js";
 import { Resume } from "../models/Resume.js";
 import { placeholderResume } from "../placeholderResume.js";
 import { llmLimits } from "../middleware/limits.js";
+import { computeScore } from "../score.js";
 
 const router = Router();
 
@@ -66,15 +67,20 @@ router.post("/runs/:threadId/resume", llmLimits, async (req, res) => {
     },
   );
 
+  const match = {
+    ...result.match,
+    score: computeScore(result.requirements, result.match),
+  };
+
   application.set({
     requirements: result.requirements,
     role_title: result.requirements.role_title,
     company: result.requirements.company,
-    match: result.match,
+    match,
     drafts: result.drafts,
   });
   await application.save();
-  res.json({ ...result, application_id: application._id });
+  res.json({ ...result, match, application_id: application._id });
 });
 
 export default router;

@@ -21,7 +21,7 @@ const applicationSchema = new mongoose.Schema(
       must_have_skills: [String],
       nice_to_have_skills: [String],
     },
-    match: { checks: [checkSchema] },
+    match: { score: Number, checks: [checkSchema] },
     drafts: { tailored_summary: String, cover_note: String },
   },
   { timestamps: { createdAt: "created_at", updatedAt: "updated_at" } },

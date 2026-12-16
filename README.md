@@ -100,3 +100,4 @@ npm run dev                       # http://localhost:4000/api/health
 - **Frontend env vars are public.** Vite bakes `VITE_*` values into the JavaScript the browser downloads, so only the public API URL goes there. Keys (Groq, agent secret) live only in the backends.
 - **The API URL is set per host at build time.** Locally it comes from `web/.env`; on Vercel it's a project setting. Changing it needs a redeploy. If it's missing, the site falls back to `localhost` on the visitor's own machine and fails.
 - **Requests that spend LLM quota start only from click handlers, never from `useEffect`.** React's StrictMode runs effects twice in development.
+- **Form state and data state are different things.** A textarea that re-parses its content on every keystroke eats the user's newlines. The form keeps raw text, and the cleaned arrays are built only on Approve.
