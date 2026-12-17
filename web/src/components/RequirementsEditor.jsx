@@ -1,4 +1,5 @@
 import { toLines, fromLines } from "../lib/lines.js";
+import { Stack, TextField } from "@mui/material";
 
 // API data -> form state (skills become plain text, one per line)
 export function toForm(requirements) {
@@ -24,28 +25,35 @@ export default function RequirementsEditor({ form, onChange }) {
   const set = (key) => (e) => onChange({ ...form, [key]: e.target.value });
 
   return (
-    <div>
-      <label htmlFor="role">Role title</label>
-      <input id="role" value={form.role_title} onChange={set("role_title")} />
-
-      <label htmlFor="company">Company</label>
-      <input id="company" value={form.company} onChange={set("company")} />
-
-      <label htmlFor="must">Must-have skills (one per line)</label>
-      <textarea
-        id="must"
-        rows={6}
+    <Stack spacing={2}>
+      <TextField
+        label="Role title"
+        fullWidth
+        value={form.role_title}
+        onChange={set("role_title")}
+      />
+      <TextField
+        label="Company"
+        fullWidth
+        value={form.company}
+        onChange={set("company")}
+      />
+      <TextField
+        label="Must-have skills (one per line)"
+        multiline
+        minRows={4}
+        fullWidth
         value={form.must_text}
         onChange={set("must_text")}
       />
-
-      <label htmlFor="nice">Nice-to-have skills (one per line)</label>
-      <textarea
-        id="nice"
-        rows={4}
+      <TextField
+        label="Nice-to-have skills (one per line)"
+        multiline
+        minRows={3}
+        fullWidth
         value={form.nice_text}
         onChange={set("nice_text")}
       />
-    </div>
+    </Stack>
   );
 }

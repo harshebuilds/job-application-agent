@@ -4,6 +4,14 @@ import ResumeEditor, {
   fromResumeForm,
   toResumeForm,
 } from "../components/ResumeEditor";
+import {
+  Alert,
+  Button,
+  CircularProgress,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
 
 export default function ResumePage() {
   const [form, setForm] = useState(null);
@@ -86,53 +94,62 @@ export default function ResumePage() {
   const resume = form && fromResumeForm(form);
   const canSave = resume && resume.name && resume.skills.length > 0;
 
-  if (busy === "loading") return <p>Loading…</p>;
+  if (busy === "loading") return <CircularProgress />;
 
   return (
-    <div>
-      <h2>My resume</h2>
-      {error && <p className="error">{error}</p>}
-      {message && <p>{message}</p>}
+    <Stack spacing={3}>
+      <Typography variant="h5">My resume</Typography>
+      {error && <Alert severity="error">{error}</Alert>}
+      {message && <Alert severity="info">{message}</Alert>}
 
       {isDefault && (
-        <p>
+        <Alert severity="info">
           You're using a <strong>sample resume</strong>. Paste yours below or
           edit the fields, then save.
-        </p>
+        </Alert>
       )}
-      <p>
-        <small>
-          Demo notice: saved data is stored on the server under an anonymous id
-          and is not private. Don't include anything you wouldn't want stored.
-        </small>
-      </p>
+      <Alert severity="warning" variant="outlined">
+        Demo notice: saved data is stored on the server under an anonymous id
+        and is not private. Don't include anything you wouldn't want stored.
+      </Alert>
 
-      <label htmlFor="paste">
-        Paste your resume text to fill the fields automatically
-      </label>
-      <textarea
-        id="paste"
-        rows={8}
-        maxLength={20000}
+      <TextField
+        label="Paste your resume text to fill the fields automatically"
+        multiline
+        minRows={8}
+        fullWidth
         value={pasteText}
         onChange={(e) => setPasteText(e.target.value)}
+        slotProps={{ htmlInput: { maxLength: 20000 } }}
+        helperText={`${pasteText.length} / 20000`}
       />
-      <button onClick={parse} disabled={!pasteText.trim() || busy !== "idle"}>
+      <Button
+        variant="contained"
+        sx={{ alignSelf: "flex-start" }}
+        onClick={parse}
+        disabled={!pasteText.trim() || busy !== "idle"}
+      >
         {busy === "parsing" ? "Reading your resume…" : "Fill fields from text"}
-      </button>
+      </Button>
 
       {form && (
         <>
-          <h3>Review and edit</h3>
+          <Typography variant="h6">Review and edit</Typography>
           <ResumeEditor form={form} onChange={setForm} />
-          <button onClick={save} disabled={!canSave || busy !== "idle"}>
-            {busy === "saving" ? "Saving…" : "Save resume"}
-          </button>
-          <button onClick={useSample} disabled={isDefault}>
-            Use sample resume
-          </button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="contained"
+              onClick={save}
+              disabled={!canSave || busy !== "idle"}
+            >
+              {busy === "saving" ? "Saving…" : "Save resume"}
+            </Button>
+            <Button variant="outlined" onClick={useSample} disabled={isDefault}>
+              Use sample resume
+            </Button>
+          </Stack>
         </>
       )}
-    </div>
+    </Stack>
   );
 }

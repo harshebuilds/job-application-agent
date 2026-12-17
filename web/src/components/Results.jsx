@@ -1,6 +1,18 @@
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  LinearProgress,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+  Divider,
+} from "@mui/material";
 import { useState } from "react";
 
-function CopyBox({ text }) {
+function CopyBox({ label, text }) {
   const [value, setValue] = useState(text);
   const [copied, setCopied] = useState(false);
 
@@ -10,19 +22,26 @@ function CopyBox({ text }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      /* clipboard blocked, user can still select and copy */
+      /* clipboard blocked, the user can still select and copy */
     }
   }
 
   return (
-    <div>
-      <textarea
-        rows={6}
+    <Stack spacing={1}>
+      <Typography variant="h6">{label}</Typography>
+      <TextField
+        multiline
+        minRows={5}
+        fullWidth
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />
-      <button onClick={copy}>{copied ? "Copied" : "Copy"}</button>
-    </div>
+      <Box>
+        <Button variant="outlined" onClick={copy}>
+          {copied ? "Copied" : "Copy"}
+        </Button>
+      </Box>
+    </Stack>
   );
 }
 
@@ -30,34 +49,65 @@ export default function Results({ result, onReset }) {
   const { requirements, match, drafts } = result;
 
   return (
-    <section>
-      <h2>
-        {requirements.role_title} @ {requirements.company || "unknown company"}
-      </h2>
-      <p>
-        Must-have match: <strong>{match.score}%</strong>
-      </p>
-      <ul>
-        {match.checks.map((c, i) => (
-          <li key={`${c.requirement}-${i}`}>
-            {c.covered ? "✅" : "❌"} {c.requirement}
-            {c.covered && c.evidence && <small> — {c.evidence}</small>}
-          </li>
-        ))}
-      </ul>
+    <Stack spacing={3}>
+      <Box>
+        <Typography variant="h5">{requirements.role_title}</Typography>
+        <Typography color="text.secondary">
+          {requirements.company || "Unknown company"}
+        </Typography>
+      </Box>
 
-      <h3>Tailored summary</h3>
-      <CopyBox text={drafts.tailored_summary} />
-      <h3>Cover note</h3>
-      <CopyBox text={drafts.cover_note} />
+      <Paper variant="outlined" sx={{ p: 2 }}>
+        <Typography variant="subtitle2">Must-have match</Typography>
+        <Typography variant="h4">{match.score}%</Typography>
+        <LinearProgress
+          variant="determinate"
+          value={match.score}
+          sx={{ my: 1 }}
+        />
+        <Stack divider={<Divider />} sx={{ mt: 2 }}>
+          {match.checks.map((c, i) => (
+            <Stack
+              key={`${c.requirement}-${i}`}
+              direction="row"
+              spacing={2}
+              sx={{ py: 1.5, alignItems: "flex-start" }}
+            >
+              <Chip
+                size="small"
+                color={c.covered ? "success" : "default"}
+                label={c.covered ? "Covered" : "Gap"}
+                sx={{ minWidth: 72 }}
+              />
+              <Box>
+                <Typography sx={{ fontWeight: 600 }}>
+                  {c.requirement}
+                </Typography>
+                {c.covered && c.evidence && (
+                  <Typography
+                    variant="body2"
+                    sx={{ color: "text.secondary", mt: 0.5 }}
+                  >
+                    <strong>Proof:</strong> {c.evidence}
+                  </Typography>
+                )}
+              </Box>
+            </Stack>
+          ))}
+        </Stack>
+      </Paper>
 
-      <p>
-        <em>
-          AI-written drafts. Check every claim against your resume before
-          sending.
-        </em>
-      </p>
-      <button onClick={onReset}>Analyse another job</button>
-    </section>
+      <CopyBox label="Tailored summary" text={drafts.tailored_summary} />
+      <CopyBox label="Cover note" text={drafts.cover_note} />
+
+      <Alert severity="info">
+        AI-written drafts. Check every claim against your resume before sending.
+      </Alert>
+      <Box>
+        <Button variant="contained" onClick={onReset}>
+          Analyse another job
+        </Button>
+      </Box>
+    </Stack>
   );
 }

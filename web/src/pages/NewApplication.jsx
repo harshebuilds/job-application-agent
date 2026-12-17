@@ -1,117 +1,95 @@
-import { useState } from "react";
-import { api } from "../api";
-import RequirementsEditor, {
-  fromForm,
-  toForm,
-} from "../components/RequirementsEditor";
+import {
+  Alert,
+  Box,
+  Button,
+  LinearProgress,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import RequirementsEditor from "../components/RequirementsEditor";
 import Results from "../components/Results";
 
-export default function NewApplication() {
-  const [step, setStep] = useState("input"); // input | running | review | finishing | done
-  const [jobDescription, setJobDescription] = useState("");
-  const [threadId, setThreadId] = useState(null);
-  const [form, setForm] = useState(null);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState("");
-
-  async function analyse() {
-    setError("");
-    setStep("running");
-    try {
-      const data = await api("POST", "/runs", {
-        job_description: jobDescription,
-      });
-      setThreadId(data.thread_id);
-      setForm(toForm(data.requirements));
-      setStep("review");
-    } catch (err) {
-      setError(err.message);
-      setStep("input");
-    }
-  }
-
-  async function approve() {
-    setError("");
-    setStep("finishing");
-    try {
-      const data = await api("POST", `/runs/${threadId}/resume`, {
-        requirements: fromForm(form),
-      });
-      setResult(data);
-      setStep("done");
-    } catch (err) {
-      setError(err.message);
-      setStep("review");
-    }
-  }
-
-  function reset() {
-    setStep("input");
-    setJobDescription("");
-    setThreadId(null);
-    setForm(null);
-    setResult(null);
-    setError("");
-  }
-
-  const requirements = form && fromForm(form);
-  const canApprove =
-    requirements &&
-    requirements.role_title &&
-    requirements.must_have_skills.length +
-      requirements.nice_to_have_skills.length >
-      0;
+export default function NewApplication({ flow }) {
+  const {
+    step,
+    jobDescription,
+    setJobDescription,
+    form,
+    setForm,
+    result,
+    error,
+    canApprove,
+    analyse,
+    approve,
+    reset,
+  } = flow;
 
   return (
-    <div>
-      {error && <p className="error">{error}</p>}
+    <Stack spacing={3}>
+      {error && <Alert severity="error">{error}</Alert>}
 
       {step === "input" && (
-        <div>
-          <label htmlFor="jd">Paste the job description</label>
-          <textarea
-            id="jd"
-            rows={12}
-            maxLength={10000}
+        <>
+          <Typography variant="h5">New application</Typography>
+          <TextField
+            label="Paste the job description"
+            multiline
+            minRows={10}
+            fullWidth
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
+            slotProps={{ htmlInput: { maxLength: 10000 } }}
+            helperText={`${jobDescription.length} / 10000`}
           />
-          <small>{jobDescription.length} / 10000</small>
-          <div>
-            <button onClick={analyse} disabled={!jobDescription.trim()}>
+          <Box>
+            <Button
+              variant="contained"
+              onClick={analyse}
+              disabled={!jobDescription.trim()}
+            >
               Analyse
-            </button>
-          </div>
-        </div>
+            </Button>
+          </Box>
+        </>
       )}
 
-      {step === "running" && (
-        <p>
-          Reading the job description… this can take a minute on the free
-          server.
-        </p>
+      {(step === "running" || step === "finishing") && (
+        <Box>
+          <Typography>
+            {step === "running"
+              ? "Reading the job description…"
+              : "Comparing with your resume and writing drafts…"}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            This can take a minute on the free server.
+          </Typography>
+          <LinearProgress sx={{ mt: 2 }} />
+        </Box>
       )}
 
       {step === "review" && (
-        <div>
-          <h2>Check what the agent found</h2>
-          <p>
-            Fix anything wrong. Your edited list is what your resume gets
-            compared against.
-          </p>
+        <>
+          <Typography variant="h5">Check what the agent found</Typography>
+          <Typography color="text.secondary">
+            Fix anything wrong. Your edited list is what your resume is compared
+            against.
+          </Typography>
           <RequirementsEditor form={form} onChange={setForm} />
-          <button onClick={approve} disabled={!canApprove}>
-            Approve and continue
-          </button>
-          <button onClick={reset}>Start over</button>
-        </div>
-      )}
-
-      {step === "finishing" && (
-        <p>Comparing with your resume and writing drafts… about a minute.</p>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="contained"
+              onClick={approve}
+              disabled={!canApprove}
+            >
+              Approve and continue
+            </Button>
+            <Button onClick={reset}>Start over</Button>
+          </Stack>
+        </>
       )}
 
       {step === "done" && <Results result={result} onReset={reset} />}
-    </div>
+    </Stack>
   );
 }
