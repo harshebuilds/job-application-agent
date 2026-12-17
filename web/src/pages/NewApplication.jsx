@@ -7,6 +7,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { Link as RouterLink } from "react-router-dom";
 import RequirementsEditor from "../components/RequirementsEditor";
 import Results from "../components/Results";
 
@@ -89,7 +90,26 @@ export default function NewApplication({ flow }) {
         </>
       )}
 
-      {step === "done" && <Results result={result} onReset={reset} />}
+      {step === "done" && (
+        <>
+          <Alert
+            severity="success"
+            action={
+              <Button
+                component={RouterLink}
+                to={`/applications/${result.application_id}`}
+                color="inherit"
+                size="small"
+              >
+                View
+              </Button>
+            }
+          >
+            Saved to your applications.
+          </Alert>
+          <Results result={result} onReset={reset} />
+        </>
+      )}
     </Stack>
   );
 }

@@ -103,11 +103,13 @@ export default function Results({ result, onReset }) {
       <Alert severity="info">
         AI-written drafts. Check every claim against your resume before sending.
       </Alert>
-      <Box>
-        <Button variant="contained" onClick={onReset}>
-          Analyse another job
-        </Button>
-      </Box>
+      {onReset && (
+        <Box>
+          <Button variant="contained" onClick={onReset}>
+            Analyse another job
+          </Button>
+        </Box>
+      )}
     </Stack>
   );
 }

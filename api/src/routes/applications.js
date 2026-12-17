@@ -12,7 +12,7 @@ function checkId(id) {
 
 router.get("/applications", async (req, res) => {
   const items = await Application.find({ owner_id: req.ownerId })
-    .select("role_title company status thread_id created_at")
+    .select("role_title company status thread_id match.score created_at")
     .sort({ created_at: -1 })
     .limit(50)
     .lean();
