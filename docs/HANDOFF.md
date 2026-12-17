@@ -31,7 +31,7 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-15)
+## Done (Lessons 1-16)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
@@ -44,6 +44,7 @@ L12: express-rate-limit (per-IP hourly + global daily cap on LLM routes), helmet
 L13: Vite + React (JS) in web/, src/api.js client (x-owner-id UUID in localStorage), connection check; CORS behaviour verified.
 L14: new-application flow (web/src/pages/NewApplication.jsx, components RequirementsEditor.jsx, Results.jsx); score computed in api/src/score.js and stored as match.score; verified end to end.
 L15: react-router (/, /resume), ResumePage + ResumeEditor (parse pasted text -> review -> save, reset to sample), lib/lines.js; parse verified.
+L16: MUI theme (src/theme.js), AppBar layout, restyled flow + resume pages, useAnalysisFlow hook lifted into App (review survives navigation).
 
 ## Key findings (also in README)
 
@@ -59,12 +60,11 @@ L15: react-router (/, /resume), ResumePage + ResumeEditor (parse pasted text -> 
 
 ## Next
 
-Part D (React): L16 MUI (theme, AppBar layout), restyle flow pages, lift flow state into a hook
-(web/src/hooks/useAnalysisFlow.js, called in App) so a review survives navigation (in progress);
-L17 applications list/detail/status change/delete.
-Part E: Groq provider in agent/llm.py, deploy (Render: TRUST_PROXY=1, CORS_ORIGIN=<vercel url>; Vercel: VITE_API_URL;
-GitHub secret API_URL for keepalive), persistent checkpointer, retry/validation on agent output,
+Part D (React): L17 applications list (/applications), detail (/applications/:id) with status Select + delete,
+reuse Results, "Unfinished" state for drafts without a match (in progress). Part D ends after L17.
+Part E: Groq provider in agent/llm.py (LLM_PROVIDER=groq), deploy (Render: TRUST_PROXY=1, CORS_ORIGIN=<vercel url>;
+Vercel: VITE_API_URL; GitHub secret API_URL for keepalive), persistent checkpointer, retry/validation on agent output,
 alias line in match prompt (JS = JavaScript, k8s = Kubernetes), TTL cleanup of anonymous data,
 README screenshot/diagram, LinkedIn posts.
 Decisions: snake_case everywhere. No login: `x-owner-id`. Frontend holds no secrets. LLM calls only from click handlers.
-Form keeps raw text, cleans on submit. MUI chosen for the UI.
+MUI: layout props go in `sx`; direction/spacing are Stack props.

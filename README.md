@@ -30,6 +30,7 @@ and cover note. Applications and their status are saved.
 - [x] React app setup: API client and anonymous owner id
 - [x] React: new-application flow with human approval step
 - [x] React: resume page (paste and parse, edit, save, reset to sample)
+- [x] React: MUI theme and restyled pages
 - [ ] React frontend
 - [ ] Deployment
 
@@ -111,3 +112,7 @@ npm run dev                       # http://localhost:4000/api/health
 - **Page state is lost when you navigate away.** A page component's state dies when the router unmounts it, so an in-progress review disappeared on tab switch. Fix: lift the flow state above the router.
 - **Skill matching is an LLM judgment, not string comparison,** so `nodejs` matches `Node.js`. Only the scoring step uses exact (case-insensitive) comparison, and it only compares job-side names. Abbreviations are the risk, so the prompt lists examples (JS = JavaScript, k8s = Kubernetes).
 - **The demo says plainly that stored data isn't private.** Saved resumes sit on the server under an anonymous id.
+- **Lifting state up keeps an in-progress review alive across pages.** The flow state lives in a custom hook (`useAnalysisFlow`) called in `App`, above the router, so switching tabs doesn't unmount it. Pages receive it as props and only draw it.
+- **Logic and presentation are separated.** The hook has no UI and the page has no API calls, so restyling needed no logic changes.
+- **UI libraries drop shortcuts between versions.** In the MUI version used here, layout props like `justifyContent` belong in `sx`, and only `direction` and `spacing` are real `Stack` props. Elements like `<legend>` only work inside their intended parent (`<fieldset>`).
+- **Status is never shown by colour alone.** Chips carry text ("Covered", "Gap"), so the meaning doesn't depend on seeing the colour.
