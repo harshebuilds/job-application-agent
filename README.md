@@ -31,6 +31,7 @@ and cover note. Applications and their status are saved.
 - [x] React: new-application flow with human approval step
 - [x] React: resume page (paste and parse, edit, save, reset to sample)
 - [x] React: MUI theme and restyled pages
+- [x] React: applications list, detail page, status changes, delete
 - [ ] React frontend
 - [ ] Deployment
 
@@ -116,3 +117,7 @@ npm run dev                       # http://localhost:4000/api/health
 - **Logic and presentation are separated.** The hook has no UI and the page has no API calls, so restyling needed no logic changes.
 - **UI libraries drop shortcuts between versions.** In the MUI version used here, layout props like `justifyContent` belong in `sx`, and only `direction` and `spacing` are real `Stack` props. Elements like `<legend>` only work inside their intended parent (`<fieldset>`).
 - **Status is never shown by colour alone.** Chips carry text ("Covered", "Gap"), so the meaning doesn't depend on seeing the colour.
+- **The saved application has the same shape as a fresh result,** so the detail page reuses the results component unchanged.
+- **The anonymous `owner_id` is the only credential.** Anyone holding it can read and change that data. That's acceptable for a no-login demo, which is why the UI says stored data isn't private.
+- **Abandoned runs show as "Unfinished".** A run stopped at the approval step is saved as a draft with no match, and the list says so instead of hiding it.
+- **The server validates status values too,** even though the dropdown only offers valid ones. The frontend can be bypassed, the API can't.

@@ -31,7 +31,7 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-16)
+## Done (Lessons 1-17)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
@@ -45,6 +45,7 @@ L13: Vite + React (JS) in web/, src/api.js client (x-owner-id UUID in localStora
 L14: new-application flow (web/src/pages/NewApplication.jsx, components RequirementsEditor.jsx, Results.jsx); score computed in api/src/score.js and stored as match.score; verified end to end.
 L15: react-router (/, /resume), ResumePage + ResumeEditor (parse pasted text -> review -> save, reset to sample), lib/lines.js; parse verified.
 L16: MUI theme (src/theme.js), AppBar layout, restyled flow + resume pages, useAnalysisFlow hook lifted into App (review survives navigation).
+L17: /applications list (cards, score, status chip, "Unfinished"), /applications/:id detail (status Select, delete, reuses Results), StatusChip, lib/statuses.js. Part D complete: the app works fully locally.
 
 ## Key findings (also in README)
 
@@ -60,11 +61,11 @@ L16: MUI theme (src/theme.js), AppBar layout, restyled flow + resume pages, useA
 
 ## Next
 
-Part D (React): L17 applications list (/applications), detail (/applications/:id) with status Select + delete,
-reuse Results, "Unfinished" state for drafts without a match (in progress). Part D ends after L17.
-Part E: Groq provider in agent/llm.py (LLM_PROVIDER=groq), deploy (Render: TRUST_PROXY=1, CORS_ORIGIN=<vercel url>;
-Vercel: VITE_API_URL; GitHub secret API_URL for keepalive), persistent checkpointer, retry/validation on agent output,
-alias line in match prompt (JS = JavaScript, k8s = Kubernetes), TTL cleanup of anonymous data,
-README screenshot/diagram, LinkedIn posts.
+Part E (go live): L18 Groq provider in agent/llm.py + compare_providers.py (in progress);
+L19 agent hardening (persistent checkpointer, retry/validation + clear 429/503 messages, alias line in match prompt,
+code-side check for invented claims, TTL cleanup of anonymous data);
+L20 deploy (Render x2: TRUST_PROXY=1, CORS_ORIGIN=<vercel url>, LLM_PROVIDER=groq, GROQ_API_KEY, AGENT_API_KEY/AGENT_URL,
+MONGODB_URI with Atlas Network Access 0.0.0.0/0; Vercel: VITE_API_URL; GitHub secret API_URL for keepalive);
+L21 README (screenshots, architecture diagram, run steps, lessons); L22 LinkedIn posts.
 Decisions: snake_case everywhere. No login: `x-owner-id`. Frontend holds no secrets. LLM calls only from click handlers.
-MUI: layout props go in `sx`; direction/spacing are Stack props.
+One run = 3 LLM calls (extract, match, draft), 2 HTTP requests; resume parse = 1 call.
