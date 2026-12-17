@@ -32,7 +32,7 @@ and cover note. Applications and their status are saved.
 - [x] React: resume page (paste and parse, edit, save, reset to sample)
 - [x] React: MUI theme and restyled pages
 - [x] React: applications list, detail page, status changes, delete
-- [ ] React frontend
+- [x] Hosted model: Groq provider, switchable by environment variable
 - [ ] Deployment
 
 ## Run the agent locally
@@ -121,3 +121,8 @@ npm run dev                       # http://localhost:4000/api/health
 - **The anonymous `owner_id` is the only credential.** Anyone holding it can read and change that data. That's acceptable for a no-login demo, which is why the UI says stored data isn't private.
 - **Abandoned runs show as "Unfinished".** A run stopped at the approval step is saved as a draft with no match, and the list says so instead of hiding it.
 - **The server validates status values too,** even though the dropdown only offers valid ones. The frontend can be bypassed, the API can't.
+- **One function chooses the model.** `get_llm()` reads `LLM_PROVIDER`, so the graph, prompts and API are identical for local Ollama and hosted Groq. Switching is an environment change, not a code change.
+- **Hosted model: ~20x faster, same reasoning quality, drafts still leak.** On the same job and resume, a 3-call analysis took 79s locally (qwen3:8b) and 4s on Groq (gpt-oss-120b). Extraction and matching gave identical results, but drafts from both contained unsupported claims ("scalable deployments", "proven ability"). A bigger model reduced them (6 flagged words down to 3) without removing them.
+- **Pick hosted models from your own account's model list, not the docs.** The docs listed a Llama model my key couldn't use. The API's `supported_features` field (e.g. `structured_outputs`) says what a model can do.
+- **Free-tier limits drive the demo's design.** On `openai/gpt-oss-120b` the free plan allows 10 requests/min, 100/day, 8K tokens/min and 200K/day. One analysis is 3 model calls, so about 33 analyses a day for all visitors combined. The app has a per-IP hourly limit, a global daily cap, and a "run it locally" message when the cap is hit.
+- **Keys live only in `.env` and host settings.** `.env` is gitignored and `.env.example` holds placeholders.

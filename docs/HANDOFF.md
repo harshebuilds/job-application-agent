@@ -31,7 +31,7 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-17)
+## Done (Lessons 1-18)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
@@ -46,6 +46,7 @@ L14: new-application flow (web/src/pages/NewApplication.jsx, components Requirem
 L15: react-router (/, /resume), ResumePage + ResumeEditor (parse pasted text -> review -> save, reset to sample), lib/lines.js; parse verified.
 L16: MUI theme (src/theme.js), AppBar layout, restyled flow + resume pages, useAnalysisFlow hook lifted into App (review survives navigation).
 L17: /applications list (cards, score, status chip, "Unfinished"), /applications/:id detail (status Select, delete, reuses Results), StatusChip, lib/statuses.js. Part D complete: the app works fully locally.
+L18: Groq provider in agent/llm.py (LLM_PROVIDER, GROQ_MODEL=openai/gpt-oss-120b, load_dotenv), compare_providers.py; verified. Measured: ollama 79s vs groq 4s; Groq free plan for gpt-oss-120b: 10 RPM, 100 RPD, 8K TPM, 200K TPD; set LLM_LIMIT_PER_HOUR=6, DAILY_LLM_CAP=50.
 
 ## Key findings (also in README)
 
@@ -61,11 +62,12 @@ L17: /applications list (cards, score, status chip, "Unfinished"), /applications
 
 ## Next
 
-Part E (go live): L18 Groq provider in agent/llm.py + compare_providers.py (in progress);
-L19 agent hardening (persistent checkpointer, retry/validation + clear 429/503 messages, alias line in match prompt,
-code-side check for invented claims, TTL cleanup of anonymous data);
-L20 deploy (Render x2: TRUST_PROXY=1, CORS_ORIGIN=<vercel url>, LLM_PROVIDER=groq, GROQ_API_KEY, AGENT_API_KEY/AGENT_URL,
-MONGODB_URI with Atlas Network Access 0.0.0.0/0; Vercel: VITE_API_URL; GitHub secret API_URL for keepalive);
-L21 README (screenshots, architecture diagram, run steps, lessons); L22 LinkedIn posts.
+Part E (go live): L19 agent hardening (in progress): friendly provider errors (429/503), retry on malformed structured
+output, deterministic draft checker + retry loop (conditional edge, max 2 drafts) with warnings shown in the UI,
+alias line in match prompt, unit tests for checks.
+L20 persistent checkpointer (MongoDB) + TTL cleanup of anonymous data.
+L21 deploy (Render x2: TRUST_PROXY=1, CORS_ORIGIN=<vercel url>, LLM_PROVIDER=groq, GROQ_API_KEY, GROQ_MODEL,
+AGENT_API_KEY/AGENT_URL, MONGODB_URI with Atlas Network Access 0.0.0.0/0; Vercel: VITE_API_URL; GitHub secret API_URL for keepalive).
+L22 README (screenshots, architecture diagram, run steps, lessons). L23 LinkedIn posts.
 Decisions: snake_case everywhere. No login: `x-owner-id`. Frontend holds no secrets. LLM calls only from click handlers.
-One run = 3 LLM calls (extract, match, draft), 2 HTTP requests; resume parse = 1 call.
+One run = 3 LLM calls (4 with a draft retry); resume parse = 1.
