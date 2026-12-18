@@ -33,6 +33,7 @@ and cover note. Applications and their status are saved.
 - [x] React: MUI theme and restyled pages
 - [x] React: applications list, detail page, status changes, delete
 - [x] Hosted model: Groq provider, switchable by environment variable
+- [x] Agent hardening: friendly errors, output retries, draft checker loop
 - [ ] Deployment
 
 ## Run the agent locally
@@ -126,3 +127,10 @@ npm run dev                       # http://localhost:4000/api/health
 - **Pick hosted models from your own account's model list, not the docs.** The docs listed a Llama model my key couldn't use. The API's `supported_features` field (e.g. `structured_outputs`) says what a model can do.
 - **Free-tier limits drive the demo's design.** On `openai/gpt-oss-120b` the free plan allows 10 requests/min, 100/day, 8K tokens/min and 200K/day. One analysis is 3 model calls, so about 33 analyses a day for all visitors combined. The app has a per-IP hourly limit, a global daily cap, and a "run it locally" message when the cap is hit.
 - **Keys live only in `.env` and host settings.** `.env` is gitignored and `.env.example` holds placeholders.
+- **The draft checker had two blind spots I found by testing it.** It searched the whole resume as JSON, so JSON keys and employer names counted as "support" for claim words. Fix: only skills, highlights, projects and education count as support, and employer names and job titles are removed from the draft before scanning. Fixing one blind spot can create a false alarm (flagging a real employer name), so each change gets a test.
+- **Provider failures become clear messages.** The agent classifies rate limits (429), bad keys or unreachable models (503) and unexpected errors, and Express passes the first two through as readable text. Anything unexpected stays a generic 502, so internals never leak.
+- **Retry only malformed output, never rate limits.** A retry on a format error is cheap and usually works. A retry on a 429 would burn the quota.
+- **Three layers against invented claims: prompt, code check, human review.** A deterministic checker scans each draft for skills the candidate lacks, numbers not in the resume, and unsupported claim words. If it finds problems, a conditional edge sends the graph back to `draft` with the problems listed, capped at 2 attempts. Leftover issues are shown to the user as warnings, not hidden.
+- **Testing the checker found two blind spots:** JSON keys and employer names counted as "support" for claim words. Fixing one can create a false alarm (flagging a real employer name), so every change got a test. The checker is pure functions, so the tests need no model.
+- **The checker has limits.** It can't catch claims that aren't on its word list, or paraphrased inventions. A local 8B model often repeats flagged words on the retry. That's why the user review layer stays.
+- **A retry costs quota.** A draft retry makes a run 4 model calls instead of 3.
