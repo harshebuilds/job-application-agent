@@ -49,3 +49,4 @@ class RunResponse(BaseModel):
     requirements: JobRequirements | None = None
     match: MatchResult | None = None
     drafts: Drafts | None = None
+    warnings: list[str] = []

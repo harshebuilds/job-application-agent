@@ -78,6 +78,7 @@ router.post("/runs/:threadId/resume", llmLimits, async (req, res) => {
     company: result.requirements.company,
     match,
     drafts: result.drafts,
+    warnings: result.warnings || [],
   });
   await application.save();
   res.json({ ...result, match, application_id: application._id });

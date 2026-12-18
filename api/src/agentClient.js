@@ -20,8 +20,15 @@ export async function callAgent(path, { method = "POST", body } = {}) {
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    if (res.status === 404)
-      throw new HttpError(404, data.detail || "Not found");
+    const detail = data.detail;
+    const message = typeof detail === "string" ? detail : detail?.message;
+    if (res.status === 404) throw new HttpError(404, message || "Not found");
+    if (res.status === 429 || res.status === 503) {
+      throw new HttpError(
+        res.status,
+        message || "The AI service is unavailable right now.",
+      );
+    }
     throw new HttpError(502, "Agent service returned an error");
   }
   return data;

@@ -1,11 +1,16 @@
 import os
 import uuid
+import logging
 
+import groq
+import httpx
+
+from fastapi.responses import JSONResponse
 from fastapi import Depends, FastAPI, Header, HTTPException
 from langgraph.types import Command
 
 from graph import build_graph
-from llm import get_llm
+from llm import get_llm, structured
 from schemas import (
     Drafts,
     JobRequirements,
@@ -18,6 +23,24 @@ from schemas import (
 )
 
 app = FastAPI(title="Job Assistant Agent")
+
+logger = logging.getLogger("agent")
+
+
+def _error(status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(status_code=status, content={"detail": {"code": code, "message": message}})
+
+
+@app.exception_handler(Exception)
+async def handle_errors(request, exc: Exception):
+    if isinstance(exc, groq.RateLimitError):
+        return _error(429, "rate_limited", "The AI model is busy or today's free quota is used up. Try again in a minute.")
+    if isinstance(exc, (groq.AuthenticationError, groq.PermissionDeniedError, groq.NotFoundError)):
+        return _error(503, "model_unavailable", "The AI model is not available right now.")
+    if isinstance(exc, (groq.APIConnectionError, httpx.ConnectError)):
+        return _error(503, "model_unreachable", "Could not reach the AI model.")
+    logger.exception("Unhandled error in the agent")
+    return _error(500, "internal", "Unexpected error in the agent.")
 
 _graph = None
 
@@ -52,6 +75,7 @@ def to_response(thread_id: str, result: dict) -> RunResponse:
         requirements=JobRequirements(**result["requirements"]),
         match=MatchResult(**result["match"]),
         drafts=Drafts(**result["drafts"]),
+        warnings=result.get("draft_issues", []),
     )
 
 
@@ -62,7 +86,7 @@ def health():
 
 @app.post("/resume/parse", response_model=ResumeProfile, dependencies=[Depends(require_key)])
 def parse_resume(req: ParseResumeRequest):
-    extractor = get_llm().with_structured_output(ResumeProfile)
+    extractor = structured(get_llm(), ResumeProfile)
     prompt = f"""Extract a structured profile from the resume below.
 
 Rules:

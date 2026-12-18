@@ -23,6 +23,7 @@ const applicationSchema = new mongoose.Schema(
     },
     match: { score: Number, checks: [checkSchema] },
     drafts: { tailored_summary: String, cover_note: String },
+    warnings: [String],
   },
   { timestamps: { createdAt: "created_at", updatedAt: "updated_at" } },
 );

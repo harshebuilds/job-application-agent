@@ -100,6 +100,17 @@ export default function Results({ result, onReset }) {
       <CopyBox label="Tailored summary" text={drafts.tailored_summary} />
       <CopyBox label="Cover note" text={drafts.cover_note} />
 
+      {result.warnings?.length > 0 && (
+        <Alert severity="warning">
+          <strong>Check these before sending:</strong>
+          <ul style={{ margin: 0 }}>
+            {result.warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+
       <Alert severity="info">
         AI-written drafts. Check every claim against your resume before sending.
       </Alert>

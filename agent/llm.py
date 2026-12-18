@@ -1,6 +1,8 @@
 import os
 
 from dotenv import load_dotenv
+from langchain_core.exceptions import OutputParserException
+from pydantic import ValidationError
 
 # Reads agent/.env if it exists. Real environment variables win, so on a host
 # (Render) the dashboard settings are used and no .env file is needed.
@@ -32,3 +34,10 @@ def get_llm():
         )
 
     raise ValueError(f"Unknown LLM_PROVIDER: {provider}")
+
+def structured(llm, schema):
+    """Structured output that retries when the model returns malformed data."""
+    return llm.with_structured_output(schema).with_retry(
+        retry_if_exception_type=(OutputParserException, ValidationError),
+        stop_after_attempt=3,
+    )
