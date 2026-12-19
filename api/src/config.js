@@ -12,4 +12,5 @@ export const config = {
     .filter(Boolean),
   llmLimitPerHour: Number(process.env.LLM_LIMIT_PER_HOUR || 20),
   dailyLlmCap: Number(process.env.DAILY_LLM_CAP || 300),
+  dataTtlDays: Number(process.env.DATA_TTL_DAYS || 7),
 };

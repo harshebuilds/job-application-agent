@@ -13,7 +13,7 @@ import { api } from "../api";
 import Results from "../components/Results";
 import { STATUSES } from "../lib/statuses";
 
-export default function ApplicationDetailPage() {
+export default function ApplicationDetailPage({ onDeleted }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [app, setApp] = useState(null);
@@ -46,6 +46,7 @@ export default function ApplicationDetailPage() {
       return;
     try {
       await api("DELETE", `/applications/${id}`);
+      onDeleted?.(id);
       navigate("/applications");
     } catch (err) {
       setError(err.message);

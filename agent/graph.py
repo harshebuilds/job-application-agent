@@ -1,6 +1,6 @@
 from typing import TypedDict
 
-from langgraph.checkpoint.memory import MemorySaver
+from checkpointer import make_checkpointer
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
@@ -132,4 +132,4 @@ RESUME:
     builder.add_edge("draft", "check_draft")
     builder.add_conditional_edges("check_draft", route_after_check, ["draft", END])
 
-    return builder.compile(checkpointer=MemorySaver())
+    return builder.compile(checkpointer=make_checkpointer())

@@ -134,3 +134,4 @@ npm run dev                       # http://localhost:4000/api/health
 - **Testing the checker found two blind spots:** JSON keys and employer names counted as "support" for claim words. Fixing one can create a false alarm (flagging a real employer name), so every change got a test. The checker is pure functions, so the tests need no model.
 - **The checker has limits.** It can't catch claims that aren't on its word list, or paraphrased inventions. A local 8B model often repeats flagged words on the retry. That's why the user review layer stays.
 - **A retry costs quota.** A draft retry makes a run 4 model calls instead of 3.
+- **Finished runs delete their own checkpoints; abandoned runs expire.** A completed run's state is saved in the application record, so its working state is deleted at once (privacy, space). A TTL cleans up runs that were never finished.

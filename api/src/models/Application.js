@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { config } from "../config.js";
 
 const checkSchema = new mongoose.Schema(
   { requirement: String, covered: Boolean, evidence: String },
@@ -26,6 +27,11 @@ const applicationSchema = new mongoose.Schema(
     warnings: [String],
   },
   { timestamps: { createdAt: "created_at", updatedAt: "updated_at" } },
+);
+
+applicationSchema.index(
+  { updated_at: 1 },
+  { expireAfterSeconds: config.dataTtlDays * 24 * 60 * 60 },
 );
 
 export const Application = mongoose.model("Application", applicationSchema);

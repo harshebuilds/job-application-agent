@@ -8,6 +8,7 @@ import httpx
 from fastapi.responses import JSONResponse
 from fastapi import Depends, FastAPI, Header, HTTPException
 from langgraph.types import Command
+from pymongo.errors import PyMongoError
 
 from graph import build_graph
 from llm import get_llm, structured
@@ -39,6 +40,8 @@ async def handle_errors(request, exc: Exception):
         return _error(503, "model_unavailable", "The AI model is not available right now.")
     if isinstance(exc, (groq.APIConnectionError, httpx.ConnectError)):
         return _error(503, "model_unreachable", "Could not reach the AI model.")
+    if isinstance(exc, PyMongoError):
+        return _error(503, "storage_unavailable", "Could not reach the database that stores paused runs.")
     logger.exception("Unhandled error in the agent")
     return _error(500, "internal", "Unexpected error in the agent.")
 
@@ -78,6 +81,12 @@ def to_response(thread_id: str, result: dict) -> RunResponse:
         warnings=result.get("draft_issues", []),
     )
 
+def forget_run(graph, thread_id: str) -> None:
+    """Delete a finished run's checkpoints. Best effort: the TTL cleans up anything missed."""
+    try:
+        graph.checkpointer.delete_thread(thread_id)
+    except Exception:
+        logger.warning("Could not delete checkpoints for %s", thread_id, exc_info=True)
 
 @app.get("/health")
 def health():
@@ -119,6 +128,7 @@ def resume_run(thread_id: str, req: ResumeRunRequest):
     if not graph.get_state(config).next:
         raise HTTPException(status_code=404, detail="No paused run with that id")
     result = graph.invoke(Command(resume=req.requirements.model_dump()), config)
-    return to_response(thread_id, result)
-
-#added comment
+    response = to_response(thread_id, result)
+    if response.status == "completed":
+        forget_run(graph, thread_id)
+    return response

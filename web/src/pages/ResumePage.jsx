@@ -109,8 +109,9 @@ export default function ResumePage() {
         </Alert>
       )}
       <Alert severity="warning" variant="outlined">
-        Demo notice: saved data is stored on the server under an anonymous id
-        and is not private. Don't include anything you wouldn't want stored.
+        Demo notice: saved data is stored on the server under an anonymous id,
+        is not private, and is deleted automatically after 7 days. Don't include
+        anything you wouldn't want stored.
       </Alert>
 
       <TextField

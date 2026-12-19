@@ -52,7 +52,16 @@ export default function App() {
           <Route path="/" element={<NewApplication flow={flow} />} />
           <Route path="/resume" element={<ResumePage />} />
           <Route path="/applications" element={<ApplicationsPage />} />
-          <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+          <Route
+            path="/applications/:id"
+            element={
+              <ApplicationDetailPage
+                onDeleted={(id) => {
+                  if (flow.result?.application_id === id) flow.reset();
+                }}
+              />
+            }
+          />
           <Route
             path="*"
             element={<Alert severity="info">Page not found.</Alert>}
