@@ -34,6 +34,7 @@ and cover note. Applications and their status are saved.
 - [x] React: applications list, detail page, status changes, delete
 - [x] Hosted model: Groq provider, switchable by environment variable
 - [x] Agent hardening: friendly errors, output retries, draft checker loop
+- [x] Persistent runs: MongoDB checkpointer and self-cleaning demo data
 - [ ] Deployment
 
 ## Run the agent locally
@@ -134,4 +135,7 @@ npm run dev                       # http://localhost:4000/api/health
 - **Testing the checker found two blind spots:** JSON keys and employer names counted as "support" for claim words. Fixing one can create a false alarm (flagging a real employer name), so every change got a test. The checker is pure functions, so the tests need no model.
 - **The checker has limits.** It can't catch claims that aren't on its word list, or paraphrased inventions. A local 8B model often repeats flagged words on the retry. That's why the user review layer stays.
 - **A retry costs quota.** A draft retry makes a run 4 model calls instead of 3.
-- **Finished runs delete their own checkpoints; abandoned runs expire.** A completed run's state is saved in the application record, so its working state is deleted at once (privacy, space). A TTL cleans up runs that were never finished.
+- **Paused runs live in MongoDB, not RAM.** A run waiting for the user's approval is a checkpoint. With the in-memory saver, a restart or a Render sleep lost it. With `MongoDBSaver`, any process can resume any thread. Without `MONGODB_URI` the agent falls back to `MemorySaver`, so local dev needs no database.
+- **The demo cleans up after itself.** Three layers: finished runs delete their own checkpoints (`delete_thread`, best-effort), checkpoints expire after 1 day (the saver's TTL index on `created_at`), and visitor data (resumes, applications) expires after 7 days (a TTL index on `updated_at`). Gotcha: changing a TTL value later means dropping the old index, because Mongo won't change `expireAfterSeconds` on an existing index.
+- **A run is about 8–11 checkpoint documents.** One per graph step. That is normal, and it is why the TTL matters on a 512 MB free cluster.
+- **State that survives navigation can go stale.** The flow state lives in `App`, so after an application was deleted, "New application" still showed its finished result. I fixed it with an `onDeleted` callback. The deeper fix is one source of truth: results shown only by the detail page, loaded from the server.

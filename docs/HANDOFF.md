@@ -31,7 +31,7 @@ agent/ schemas.py, llm.py, graph.py, main.py, sample_data.py, run_local.py,
 lesson1-5 files (still there, move to /lessons later), requirements.txt
 api/ (Part C, not started) web/ (Part D, not started) docs/
 
-## Done (Lessons 1-19)
+## Done (Lessons 1-20)
 
 LLM call, structured output (Pydantic), resume extraction, requirement matching with evidence,
 LangGraph basics, human-in-the-loop interrupt, draft node + module split,
@@ -48,6 +48,7 @@ L16: MUI theme (src/theme.js), AppBar layout, restyled flow + resume pages, useA
 L17: /applications list (cards, score, status chip, "Unfinished"), /applications/:id detail (status Select, delete, reuses Results), StatusChip, lib/statuses.js. Part D complete: the app works fully locally.
 L18: Groq provider in agent/llm.py (LLM_PROVIDER, GROQ_MODEL=openai/gpt-oss-120b, load_dotenv), compare_providers.py; verified. Measured: ollama 79s vs groq 4s; Groq free plan for gpt-oss-120b: 10 RPM, 100 RPD, 8K TPM, 200K TPD; set LLM_LIMIT_PER_HOUR=6, DAILY_LLM_CAP=50.
 L19: agent error handler (429 rate_limited, 503 model_unavailable/unreachable), structured() retry on malformed output (llm.py), checks.py draft checker (+7 pytest tests), graph loop draft -> check_draft -> draft (MAX_DRAFT_ATTEMPTS=2), warnings through agent/API/DB/UI (yellow box), alias line in match prompt. Verified incl. a deliberate TEST WARNING.
+L20: MongoDB checkpointer (+TTL), delete checkpoints after completed run, demo data TTL 7 days, stale flow fix (`onDeleted`).
 
 ## Key findings (also in README)
 
@@ -63,13 +64,6 @@ L19: agent error handler (429 rate_limited, 503 model_unavailable/unreachable), 
 
 ## Next
 
-Part E (go live): L20 persistent checkpointer (MongoDBSaver, db checkpointing_db, TTL via CHECKPOINT_TTL_SECONDS=86400)
-
-- TTL index on applications/resumes (DATA_TTL_DAYS=7) (in progress).
-  L21 deploy (Render x2: TRUST_PROXY=1, CORS_ORIGIN=<vercel url>, LLM_PROVIDER=groq, GROQ_API_KEY, GROQ_MODEL=openai/gpt-oss-120b,
-  AGENT_API_KEY/AGENT_URL, MONGODB_URI (api + agent), LLM_LIMIT_PER_HOUR=6, DAILY_LLM_CAP=50, DATA_TTL_DAYS;
-  Atlas Network Access 0.0.0.0/0; Vercel: VITE_API_URL; GitHub secret API_URL for keepalive; no DNS_SERVERS needed).
-  L22 README (screenshots, architecture diagram, run steps, lessons). L23 LinkedIn posts.
-  Local dev: api/.env uses LLM_LIMIT_PER_HOUR=1000, DAILY_LLM_CAP=1000.
-  Decisions: snake_case everywhere. No login: `x-owner-id`. Frontend holds no secrets. LLM calls only from click handlers.
-  One run = 3 LLM calls (4 with a draft retry); resume parse = 1.
+- L21: Deploy (Atlas network access, Render x2: agent + API, Vercel web, keepalive secret, verify limits behind the proxy)
+- L22: README polish (screenshots, architecture diagram, run steps, lessons; move lessons 1–5 to /lessons)
+- L23: LinkedIn posts (2–3)
