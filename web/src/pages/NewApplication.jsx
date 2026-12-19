@@ -10,6 +10,7 @@ import {
 import { Link as RouterLink } from "react-router-dom";
 import RequirementsEditor from "../components/RequirementsEditor";
 import Results from "../components/Results";
+import { useSlowNotice } from "../hooks/useSlowNotice";
 
 export default function NewApplication({ flow }) {
   const {
@@ -25,6 +26,9 @@ export default function NewApplication({ flow }) {
     approve,
     reset,
   } = flow;
+
+  const waiting = step === "running" || step === "finishing";
+  const slow = useSlowNotice(waiting);
 
   return (
     <Stack spacing={3}>
@@ -55,16 +59,19 @@ export default function NewApplication({ flow }) {
         </>
       )}
 
-      {(step === "running" || step === "finishing") && (
+      {waiting && (
         <Box>
           <Typography>
             {step === "running"
               ? "Reading the job description…"
               : "Comparing with your resume and writing drafts…"}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-            This can take a minute on the free server.
-          </Typography>
+          {slow && (
+            <Alert severity="info" sx={{ mt: 2 }}>
+              Waking up the demo server. The first request after a quiet period
+              can take about a minute.
+            </Alert>
+          )}
           <LinearProgress sx={{ mt: 2 }} />
         </Box>
       )}
